@@ -18,7 +18,7 @@ jobs:
       - name: Install TeX
         run: |
           sudo apt-get update
-          sudo apt-get install -y texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-pictures
+          sudo apt-get install -y lmodern texlive-latex-base texlive-latex-recommended texlive-latex-extra texlive-pictures
       - name: Generate Supplement from source
         working-directory: tria/ISMVL2027/supplement
         run: |
