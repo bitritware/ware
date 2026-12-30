@@ -2,6 +2,7 @@ name: Build TRIA Supplement (G3 T3)
 on:
   push:
     branches:
+      - master
       - fix/g3-t3-table-pagination
     paths:
       - "tria/ISMVL2027/supplement/make_supplement.py"
