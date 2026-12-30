@@ -96,6 +96,166 @@ for v in range(-13, 14):
     S5.append("%+d & \\texttt{0t%s} & %s%s%s & %d & %d & %d & %d & %s\\\\" % (v, g3id_digits(F)[1], sym(F[0]), sym(F[1]), sym(F[2]), cx, cy, cx + 8 * cy, 2 ** z,
               ", ".join(str(a + 8 * b) for a, b in sorted(fib[v], key=lambda g: g[0] + 8 * g[1]))))
 S5 = "\n".join(S5).replace("+0 &", "0 &")
+
+# ------------------------------------------------------------------ G3 unary transformation monoid T3
+# The G3 table above defines all unary maps on D=(T,O,I)=(-1,0,+1).
+# ANT, ROT, NOT are fixed unary generators; each application has unit cost.
+T3_DOMAIN = (-1, 0, 1)
+T3_IDENTITY = T3_DOMAIN
+T3_GENERATORS = {
+    "ANT": (1, 0, -1),
+    "NOT": (1, 1, 0),
+    "ROT": (0, 1, -1),
+}
+T3_CANONICAL = {
+    "201": "B",
+    "210": "ROT(ANT(B))",
+    "021": "ANT(ROT(B))",
+    "012": "ROT(B)",
+    "120": "ROT(ROT(B))",
+    "102": "ANT(B)",
+    "220": "ANT(NOT(B))",
+    "221": "ROT(NOT(B))",
+    "202": "ANT(NOT(ROT(B)))",
+    "200": "ROT(ROT(NOT(ANT(B))))",
+    "212": "ROT(NOT(ROT(B)))",
+    "211": "ANT(ROT(NOT(ANT(B))))",
+    "022": "ANT(NOT(ANT(B)))",
+    "020": "ROT(ROT(NOT(ROT(B))))",
+    "002": "ROT(ROT(NOT(B)))",
+    "001": "NOT(NOT(B))",
+    "010": "NOT(NOT(ROT(B)))",
+    "011": "NOT(ANT(B))",
+    "122": "ROT(NOT(ANT(B)))",
+    "121": "ANT(ROT(NOT(ROT(B))))",
+    "100": "NOT(NOT(ANT(B)))",
+    "101": "NOT(ROT(B))",
+    "112": "ANT(ROT(NOT(B)))",
+    "110": "NOT(B)",
+    "222": "ANT(NOT(ANT(NOT(B))))",
+    "000": "NOT(NOT(ANT(NOT(B))))",
+    "111": "NOT(ANT(NOT(B)))",
+}
+def _t3_compose(outer, inner):
+    ix = {v: i for i, v in enumerate(T3_DOMAIN)}
+    return tuple(outer[ix[v]] for v in inner)
+
+def _t3_eval(expr):
+    if expr == "B":
+        return T3_IDENTITY
+    name, rest = expr.split("(", 1)
+    if name not in T3_GENERATORS or not rest.endswith(")"):
+        raise ValueError("invalid T3 expression: " + expr)
+    return _t3_compose(T3_GENERATORS[name], _t3_eval(rest[:-1]))
+
+T3_DISTANCE = {T3_IDENTITY: 0}
+T3_QUEUE = [T3_IDENTITY]
+for _current in T3_QUEUE:
+    for _name, _generator in T3_GENERATORS.items():
+        _next = _t3_compose(_generator, _current)
+        if _next not in T3_DISTANCE:
+            T3_DISTANCE[_next] = T3_DISTANCE[_current] + 1
+            T3_QUEUE.append(_next)
+assert len(T3_DISTANCE) == 27
+assert {len(set(f)) for f in T3_DISTANCE} == {1, 2, 3}
+from collections import Counter as _Counter
+T3_RANK_PROFILE = _Counter(len(set(f)) for f in T3_DISTANCE)
+assert T3_RANK_PROFILE == {1: 3, 2: 18, 3: 6}
+T3_HISTOGRAM = _Counter(T3_DISTANCE.values())
+T3_DEPTH_COUNTS = [T3_HISTOGRAM[d] for d in range(5)]
+T3_TOTAL_DEPTH = sum(d * T3_HISTOGRAM[d] for d in range(5))
+assert T3_DEPTH_COUNTS == [1, 3, 8, 9, 6]
+assert T3_TOTAL_DEPTH == 70
+T3_WORD_TO_FUNC = {
+    word: tuple({"0": 0, "1": 1, "2": -1}[ch] for ch in word)
+    for word in T3_CANONICAL
+}
+assert len(T3_WORD_TO_FUNC) == 27 and set(T3_WORD_TO_FUNC.values()) == set(T3_DISTANCE)
+for _word, _expr in T3_CANONICAL.items():
+    _fn = T3_WORD_TO_FUNC[_word]
+    assert _t3_eval(_expr) == _fn, (_word, _expr)
+    assert _expr.count("(") == T3_DISTANCE[_fn], (_word, _expr)
+
+T3_ROWS = []
+for _rank, _caption in (
+    (3, "Rank 3 (six permutations)"),
+    (2, "Rank 2 (eighteen maps)"),
+    (1, "Rank 1 (three constants)"),
+):
+    T3_ROWS.append(r"\multicolumn{5}{@{}l}{\emph{%s}}\\ " % _caption)
+    _rank_rows = []
+    for _word, _expr in T3_CANONICAL.items():
+        _fn = T3_WORD_TO_FUNC[_word]
+        if len(set(_fn)) != _rank:
+            continue
+        _value = 9 * _fn[0] + 3 * _fn[1] + _fn[2]
+        _gid = str(_value) if _value == 0 else "%+d" % _value
+        _rank_rows.append((_value, _word, _expr, T3_DISTANCE[_fn]))
+    for _value, _word, _expr, _depth in sorted(_rank_rows):
+        T3_ROWS.append(
+            "%s & \\texttt{0t%s} & %d & %d & \\texttt{%s}\\\\"
+            % (str(_value) if _value == 0 else "%+d" % _value, _word, _rank, _depth, _expr)
+        )
+
+T3_SECTION = r"""
+\subsection{G3 unary transformation system $T_3$}
+The 27 G3 functions of Section~6 form the full unary transformation
+monoid $T_3=D^D$ on $D=\{T,O,I\}=\{-1,0,+1\}$ under composition.
+For $f$, the vector is $(f(T),f(O),f(I))$ and
+$\mathrm{G3ID}(f)=9f(T)+3f(O)+f(I)$; the \code{0t} digits are
+$0\mapsto0$, $1\mapsto+1$, $2\mapsto-1$.
+
+\begin{center}\small
+\begin{tabular}{@{}l c c r@{}}
+\toprule map & $(f(T),f(O),f(I))$ & \code{0t} & G3ID\\\midrule
+$\mathrm{ANT}$ & $(+1,0,-1)$ & \texttt{102} & $+8$\\
+$\mathrm{NOT}$ & $(+1,+1,0)$ & \texttt{110} & $+12$\\
+$\mathrm{ROT}$ & $(0,+1,-1)$ & \texttt{012} & $+2$\\
+\bottomrule
+\end{tabular}\end{center}
+ROT is an auxiliary generator for the G3 unary system, not an additional
+primitive in the seven-operator Chai set of Section~9.
+
+\textbf{Generation and minimality.}
+ANT and ROT are permutations satisfying
+$\mathrm{ANT}^2=\mathrm{id}$, $\mathrm{ROT}^3=\mathrm{id}$, and
+$\mathrm{ANT}\circ\mathrm{ROT}\circ\mathrm{ANT}=\mathrm{ROT}^{-1}$;
+hence they generate $S_3$. Every rank-two map has one two-point fibre
+and one singleton fibre. Permutations can move that fibre to
+$\{T,O\}$, where NOT merges it, and then map the two outputs to the
+desired image; thus every rank-two map is
+$\pi_{\rm out}\circ\mathrm{NOT}\circ\pi_{\rm in}$.
+The three constants follow from
+$C_I=\mathrm{NOT}\circ\mathrm{ANT}\circ\mathrm{NOT}$,
+$C_O=\mathrm{NOT}\circ C_I$, and $C_T=\mathrm{ANT}\circ C_I$.
+Therefore the rank profile is 6, 18, 3 and
+\[
+\boxed{T_3=\langle\mathrm{ANT},\mathrm{ROT},\mathrm{NOT}\rangle.}
+\]
+Two generators cannot suffice: two singular maps cannot generate a
+permutation; two permutations cannot generate a singular map; with
+exactly one permutation, the full-rank words are its powers (order at
+most three), not all six permutations. Thus three are necessary.
+
+\subsection{Shortest ANT/ROT/NOT expressions}
+Each generator application has unit cost; $B$ is the identity and has
+length zero. The table gives one shortest expression for each G3ID;
+breadth-first search of the 27-function composition graph verifies the
+minimum lengths. For depths $d=0,\ldots,4$, the histogram is
+$(1,3,8,9,6)$, the total minimum length is 70, and the mean is
+$70/27\approx2.593$. This is composition length, not hardware delay,
+area, or parallel-circuit depth.
+
+{\small\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.94}
+\begin{longtable}{@{}r l c c l@{}}
+\toprule G3ID & \code{0t} word & rank & min. $d$ & shortest expression\\\midrule
+\endhead
+%(T3_ROWS)s
+\bottomrule
+\end{longtable}}
+""" % {"T3_ROWS": "\n".join(T3_ROWS)}
+
 S6 = []
 for blk in range(4):
     S6.append([])
@@ -435,9 +595,10 @@ TEX = r"""\documentclass[10pt,a4paper]{article}
 \DeclareMathOperator{\sgn}{sgn}\newcommand{\Zc}{\ensuremath{Z_{\mathrm{ctrl}}}}
 %(HE_RO_MACROS)s
 \title{Supplement to\\ \emph{TRIA: A Mode-Switched Dual-Chain Architecture for Binary and Balanced-Ternary Computing}}
-\author{Guangxian (Daway) Cai\\ Independent Researcher\\ ORCID: 0009-0003-2227-2162}\date{Supplement v1.0 for manuscript tria\_ismvl2027\_v1.0}
+\author{Guangxian (Daway) Cai\\ Independent Researcher\\ ORCID: 0009-0003-2227-2162}\date{Supplement v1.1 for manuscript tria\_ismvl2027\_v1.0}
 \emergencystretch=4em\sloppy\begin{document}\maketitle
-\noindent All tables in Sections 3--9 are generated by \texttt{supplement/}\allowbreak\texttt{make\_supplement.py} from the definitions of the paper and
+\noindent\textbf{Version update (v1.1; 30 December 2026).} Sections 6.1--6.2 add the G3 unary transformation monoid $T_3=\langle\mathrm{ANT},\mathrm{NOT},\mathrm{ROT}\rangle$, its three-generator minimality argument, and the 27 shortest expressions. The generator checks the complete function set, rank profile, expression values, and shortest composition depths. Existing Supplement filenames are retained.\par\medskip
+\noindent Tables in Sections 3--9 and the G3 unary-expression catalogue in Section 6.2 are generated by \texttt{supplement/}\allowbreak\texttt{make\_supplement.py} from the definitions of the paper and
 asserted against its statements while they are generated (a failed assertion stops the script); Section~2 is read from the result files of
 \texttt{run\_all.py}. Nothing here is a measurement beyond the gate counts of Section~8, which come from the logs in \texttt{results/}.
 Conventions as in the paper: BID $=(x,y)$ stored as \texttt{0b[yx]}; $d=x-y$; states O, I, T, R are \texttt{00}, \texttt{01}, \texttt{10}, \texttt{11};
@@ -519,7 +680,9 @@ The \code{qode[3]} raw space has 64 states and the \code{chai[3]} coupled space 
 {\small\begin{longtable}{@{}rllrrrrll@{}}\toprule G3ID & 0t word & $F$ (T,O,I) & xid & yid & code & fibre & codes in the fibre\\\midrule\endhead
 %(S5)s
 \bottomrule\end{longtable}}
-
+\clearpage
+%(T3_SECTION)s
+\clearpage
 \section{Hexa glyph codes 0--63}
 A Hexa code consists of three BID positions. Its raw form is \code{qode[3]}: three four-valued $q$ digits, one per BID, so the six stored bits have $4^3=64$ states. In coupled mode ($\Zc=1$), the same positions are read by $d=x-y$ as \code{chai[3]}, three Chai values at I, O and T positions with place weights $1,3,9$, respectively; their G3ID is $F(\mathrm I)+3F(\mathrm O)+9F(\mathrm T)$, ranging from $-13$ to $+13$. Thus $[3]$ denotes three BID positions, not three bits.
 Code $=\mathrm{xid}+8\,\mathrm{yid}$ (bits 0--2 the $X$ chain, bits 3--5 the $Y$ chain); this is \code{qode[3]} in the raw four-valued representation and \code{chai[3]} after coupled reading; G3ID is the value of the pair; $\bullet$ marks the 27 canonical glyphs without a $(1,1)$ digit, the other 37 fold onto them.
@@ -619,7 +782,7 @@ Mapped area, delay and power of any adder; an optical or electro-optical impleme
 a measured comparator. The matched-alternative comparison of Section 8 is one synthesis flow on one operator width. The HE/RO tables specify the six-bit segment mapping and the code atlases; they do not establish phonetic assignments, historical relationships, or an optical-device implementation.
 \end{document}
 """
-subs = dict(ENV=ENV, NT=ntot, NF=nfail, S2=S2, S2sum=S2sum, S3=S3, S4=S4, S5=S5, S6=S6, S7a=S7a, S7b=S7b, S7c=S7c, S8a=S8a, S8b=S8b,
+subs = dict(ENV=ENV, NT=ntot, NF=nfail, S2=S2, S2sum=S2sum, S3=S3, S4=S4, S5=S5, S6=S6, T3_SECTION=T3_SECTION, S7a=S7a, S7b=S7b, S7c=S7c, S8a=S8a, S8b=S8b,
             HE_RO_MACROS=HE_RO_MACROS,
             XY3=XY3, HE_ATLAS=HE_ATLAS, RO_ATLAS=RO_ATLAS,
             C1="%d / %d" % (costs["add_chai9"][0], costs["add_chai9"][2]), S9a=S9a, S9b=S9b, S9c=S9c)

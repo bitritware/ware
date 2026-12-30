@@ -1,0 +1,57 @@
+name: Build TRIA Supplement (G3 T3)
+on:
+  push:
+    branches:
+      - fix/g3-t3-supplement-placement
+    paths:
+      - "tria/ISMVL2027/supplement/make_supplement.py"
+      - "tria/ISMVL2027/supplement/verify_g3_t3.py"
+      - ".github/workflows/build-tria-supplement.yml"
+  workflow_dispatch:
+concurrency:
+  group: tria-supplement-g3-t3-${{ github.ref }}
+  cancel-in-progress: true
+permissions:
+  contents: write
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install TeX
+        run: |
+          sudo apt-get update
+          sudo apt-get install -y lmodern texlive-latex-base texlive-latex-recommended texlive-pictures
+      - name: Generate, compile, and verify
+        working-directory: tria/ISMVL2027/supplement
+        run: |
+          python3 make_supplement.py
+          python3 verify_g3_t3.py
+          pdflatex -interaction=nonstopmode -halt-on-error tria_ismvl2027_v1_supplement.tex
+          pdflatex -interaction=nonstopmode -halt-on-error tria_ismvl2027_v1_supplement.tex
+      - name: Sync generated release files without renaming
+        run: |
+          cp tria/ISMVL2027/supplement/tria_ismvl2027_v1_supplement.tex tria/ISMVL2027/paper/tria_ismvl2027_v1_supplement.tex
+          cp tria/ISMVL2027/supplement/tria_ismvl2027_v1_supplement.pdf tria/ISMVL2027/paper/tria_ismvl2027_v1_supplement.pdf
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add tria/ISMVL2027/supplement/tria_ismvl2027_v1_supplement.tex tria/ISMVL2027/supplement/tria_ismvl2027_v1_supplement.pdf tria/ISMVL2027/paper/tria_ismvl2027_v1_supplement.tex tria/ISMVL2027/paper/tria_ismvl2027_v1_supplement.pdf
+          if ! git diff --cached --quiet; then
+            git commit -m "Build TRIA Supplement v1.1 with G3 T3"
+            git pull --rebase origin "${GITHUB_REF_NAME}"
+            git push origin "HEAD:${GITHUB_REF_NAME}"
+          fi
+      - uses: actions/upload-artifact@v4
+        with:
+          name: tria-supplement-g3-t3-v1.1
+          path: |
+            tria/ISMVL2027/supplement/tria_ismvl2027_v1_supplement.pdf
+            tria/ISMVL2027/supplement/tria_ismvl2027_v1_supplement.tex
+            tria/ISMVL2027/supplement/make_supplement.py
+            tria/ISMVL2027/supplement/verify_g3_t3.py
+          if-no-files-found: error
