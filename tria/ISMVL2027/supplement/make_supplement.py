@@ -677,7 +677,7 @@ are identities on the canonical domain after the stated normalization.
 A G3 function is $F:\{\mathrm T,\mathrm O,\mathrm I\}\to\D$; $\mathrm{G3ID}=9F(\mathrm T)+3F(\mathrm O)+F(\mathrm I)$ and its \code{0t} word lists $F(\mathrm T)F(\mathrm O)F(\mathrm I)$ with $t(0,1,2)=0,+1,-1$.
 The canonical glyph is the one with $\mathrm{xid}\wedge\mathrm{yid}=0$: bit $k$ of xid is set iff $F=+1$ on the state I, O, T for $k=0,1,2$, bit $k$ of yid iff $F=-1$. Code $=\mathrm{xid}+8\,\mathrm{yid}$.
 The \code{qode[3]} raw space has 64 states and the \code{chai[3]} coupled space has 27 values. The fibre of a value with $z$ zero outputs has $2^z$ glyphs (a zero is $(0,0)$ or $(1,1)$); the counts of values with $z=0,1,2,3$ are 8, 12, 6, 1 ($\sum_z\binom3z2^{3-z}=27$ values, $\sum_z\binom3z2^{3-z}2^z=4^3=64$ glyphs).
-{\small\begin{longtable}{@{}rllrrrrll@{}}\toprule G3ID & 0t word & $F$ (T,O,I) & xid & yid & code & fibre & codes in the fibre\\\midrule\endhead
+{\footnotesize\setlength{\tabcolsep}{3.5pt}\renewcommand{\arraystretch}{0.94}\begin{longtable}{@{}rllrrrrll@{}}\toprule G3ID & 0t word & $F$ (T,O,I) & xid & yid & code & fibre & codes in the fibre\\\midrule\endhead
 %(S5)s
 \bottomrule\end{longtable}}
 \clearpage
