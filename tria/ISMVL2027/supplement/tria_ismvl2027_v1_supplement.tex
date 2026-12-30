@@ -489,60 +489,61 @@ The \code{qode[3]} raw space has 64 states and the \code{chai[3]} coupled space 
 +12 & \texttt{0t110} & IIO & 6 & 0 & 6 & 2 & 6, 15\\
 +13 & \texttt{0t111} & III & 7 & 0 & 7 & 1 & 7\\
 
-\\clearpage
-\\subsection{G3 unary transformation system $T_3$}
+\clearpage
+\subsection{G3 unary transformation system $T_3$}
 The 27 G3 functions of Section~6 form the full unary transformation
-monoid $T_3=D^D$ on $D=\\{T,O,I\\}=\\{-1,0,+1\\}$ under composition.
+monoid $T_3=D^D$ on $D=\{T,O,I\}=\{-1,0,+1\}$ under composition.
 For $f$, the vector is $(f(T),f(O),f(I))$ and
-$\\mathrm{G3ID}(f)=9f(T)+3f(O)+f(I)$; the \\code{0t} digits are
-$0\\mapsto0$, $1\\mapsto+1$, $2\\mapsto-1$.
+$\mathrm{G3ID}(f)=9f(T)+3f(O)+f(I)$; the \code{0t} digits are
+$0\mapsto0$, $1\mapsto+1$, $2\mapsto-1$.
 
-\\begin{center}\\small
-\\begin{tabular}{@{}l c c r@{}}
-\\toprule map & $(f(T),f(O),f(I))$ & \\code{0t} & G3ID\\\\\\midrule
-$\\mathrm{ANT}$ & $(+1,0,-1)$ & \\texttt{102} & $+8$\\\\
-$\\mathrm{NOT}$ & $(+1,+1,0)$ & \\texttt{110} & $+12$\\\\
-$\\mathrm{ROT}$ & $(0,+1,-1)$ & \\texttt{012} & $+2$\\\\
-\\bottomrule
-\\end{tabular}\\end{center}
+\begin{center}\small
+\begin{tabular}{@{}l c c r@{}}
+\toprule map & $(f(T),f(O),f(I))$ & \code{0t} & G3ID\\\midrule
+$\mathrm{ANT}$ & $(+1,0,-1)$ & \texttt{102} & $+8$\\
+$\mathrm{NOT}$ & $(+1,+1,0)$ & \texttt{110} & $+12$\\
+$\mathrm{ROT}$ & $(0,+1,-1)$ & \texttt{012} & $+2$\\
+\bottomrule
+\end{tabular}
+\end{center}
 ROT is an auxiliary generator for the G3 unary system, not an additional
 primitive in the seven-operator Chai set of Section~9.
 
-\\textbf{Generation and minimality.}
+\textbf{Generation and minimality.}
 ANT and ROT are permutations satisfying
-$\\mathrm{ANT}^2=\\mathrm{id}$, $\\mathrm{ROT}^3=\\mathrm{id}$, and
-$\\mathrm{ANT}\\circ\\mathrm{ROT}\\circ\\mathrm{ANT}=\\mathrm{ROT}^{-1}$;
+$\mathrm{ANT}^2=\mathrm{id}$, $\mathrm{ROT}^3=\mathrm{id}$, and
+$\mathrm{ANT}\circ\mathrm{ROT}\circ\mathrm{ANT}=\mathrm{ROT}^{-1}$;
 hence they generate $S_3$. Every rank-two map has one two-point fibre
 and one singleton fibre. Permutations can move that fibre to
-$\\{T,O\\}$, where NOT merges it, and then map the two outputs to the
+$\{T,O\}$, where NOT merges it, and then map the two outputs to the
 desired image; thus every rank-two map is
-$\\pi_{\\rm out}\\circ\\mathrm{NOT}\\circ\\pi_{\\rm in}$.
+$\pi_{\rm out}\circ\mathrm{NOT}\circ\pi_{\rm in}$.
 The three constants follow from
-$C_I=\\mathrm{NOT}\\circ\\mathrm{ANT}\\circ\\mathrm{NOT}$,
-$C_O=\\mathrm{NOT}\\circ C_I$, and $C_T=\\mathrm{ANT}\\circ C_I$.
+$C_I=\mathrm{NOT}\circ\mathrm{ANT}\circ\mathrm{NOT}$,
+$C_O=\mathrm{NOT}\circ C_I$, and $C_T=\mathrm{ANT}\circ C_I$.
 Therefore the rank profile is 6, 18, 3 and
-\\[
-\\boxed{T_3=\\langle\\mathrm{ANT},\\mathrm{ROT},\\mathrm{NOT}\\rangle.}
-\\]
+\[
+\boxed{T_3=\langle\mathrm{ANT},\mathrm{ROT},\mathrm{NOT}\rangle.}
+\]
 Two generators cannot suffice: two singular maps cannot generate a
 permutation; two permutations cannot generate a singular map; with
 exactly one permutation, the full-rank words are its powers (order at
 most three), not all six permutations. Thus three are necessary.
 
-\\subsection{Shortest ANT/ROT/NOT expressions}
+\subsection{Shortest ANT/ROT/NOT expressions}
 Each generator application has unit cost; $B$ is the identity and has
 length zero. The table gives one shortest expression for each G3ID;
 breadth-first search of the 27-function composition graph verifies the
-minimum lengths. For depths $d=0,\\ldots,4$, the histogram is
+minimum lengths. For depths $d=0,\ldots,4$, the histogram is
 $(1,3,8,9,6)$, the total minimum length is 70, and the mean is
-$70/27\\approx2.593$. This is composition length, not hardware delay,
+$70/27\approx2.593$. This is composition length, not hardware delay,
 area, or parallel-circuit depth.
 
-{\\small\\setlength{\\tabcolsep}{3pt}
-\\renewcommand{\\arraystretch}{0.94}
-\\begin{longtable}{@{}r l c c l@{}}
-\\toprule G3ID & \\code{0t} word & rank & min. $d$ & shortest expression\\\\\\midrule
-\\endhead
+{\small\setlength{\tabcolsep}{3pt}
+\renewcommand{\arraystretch}{0.94}
+\begin{longtable}{@{}r l c c l@{}}
+\toprule G3ID & \code{0t} word & rank & min. $d$ & shortest expression\\\midrule
+\endhead
 \multicolumn{5}{@{}l}{\emph{Rank 3 (six permutations)}}\\
 -8 & \texttt{0t201} & 3 & 0 & \texttt{B}\\
 -6 & \texttt{0t210} & 3 & 2 & \texttt{ROT(ANT(B))}\\
@@ -573,9 +574,9 @@ area, or parallel-circuit depth.
 -13 & \texttt{0t222} & 1 & 4 & \texttt{ANT(NOT(ANT(NOT(B))))}\\
 0 & \texttt{0t000} & 1 & 4 & \texttt{NOT(NOT(ANT(NOT(B))))}\\
 +13 & \texttt{0t111} & 1 & 3 & \texttt{NOT(ANT(NOT(B)))}\\
-\\bottomrule
-\\end{longtable}}
-\\clearpage
+\bottomrule
+\end{longtable}}
+\clearpage
 
 \section{Hexa glyph codes 0--63}
 A Hexa code consists of three BID positions. Its raw form is \code{qode[3]}: three four-valued $q$ digits, one per BID, so the six stored bits have $4^3=64$ states. In coupled mode ($\Zc=1$), the same positions are read by $d=x-y$ as \code{chai[3]}, three Chai values at I, O and T positions with place weights $1,3,9$, respectively; their G3ID is $F(\mathrm I)+3F(\mathrm O)+9F(\mathrm T)$, ranging from $-13$ to $+13$. Thus $[3]$ denotes three BID positions, not three bits.
