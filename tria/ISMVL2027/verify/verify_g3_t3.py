@@ -17,6 +17,11 @@ GENERATORS = {
     "ROT": (0, 1, -1),
 }
 DIGIT_VALUE = {"0": 0, "1": 1, "2": -1}
+EXPECTED_GENERATORS = {
+    "ANT": ((1, 0, -1), 8, "102"),
+    "NOT": ((1, 1, 0), 12, "110"),
+    "ROT": ((0, 1, -1), 2, "012"),
+}
 
 # One shortest expression for each unary map, keyed by F(T)F(O)F(I).
 EXPRESSIONS = {
@@ -76,6 +81,11 @@ def g3id(function):
     return 9 * function[0] + 3 * function[1] + function[2]
 
 
+def word_from_function(function):
+    inverse = {value: digit for digit, value in DIGIT_VALUE.items()}
+    return "".join(inverse[value] for value in function)
+
+
 def closure(generators):
     seen = {IDENTITY}
     queue = deque([IDENTITY])
@@ -90,6 +100,15 @@ def closure(generators):
 
 
 def main():
+    # Check the published generator vectors and their G3ID/0t representations.
+    for name, (expected_vector, expected_id, expected_word) in EXPECTED_GENERATORS.items():
+        function = GENERATORS[name]
+        assert function == expected_vector, (name, function, expected_vector)
+        assert g3id(function) == expected_id, (name, g3id(function), expected_id)
+        assert word_from_function(function) == expected_word, (
+            name, word_from_function(function), expected_word
+        )
+
     # Compute the complete generated monoid and shortest composition distances.
     distance = {IDENTITY: 0}
     queue = deque([IDENTITY])
@@ -125,11 +144,24 @@ def main():
 
     # Exhaust all 378 unordered pairs of fixed unary maps (repetition allowed).
     all_maps = sorted(distance)
-    max_two_generator_closure = max(
-        len(closure((first, second)))
-        for first, second in combinations_with_replacement(all_maps, 2)
-    )
-    assert max_two_generator_closure < 27, max_two_generator_closure
+    pair_count = 0
+    pair_closure_sizes = []
+    for first, second in combinations_with_replacement(all_maps, 2):
+        pair_count += 1
+        size = len(closure((first, second)))
+        assert size < 27, (first, second, size)
+        pair_closure_sizes.append(size)
+    assert pair_count == 378, pair_count
+    max_two_generator_closure = max(pair_closure_sizes)
+
+    # Five PASS records are consumed by the repository-wide run_all.py runner.
+    print("PASS G3/T3 generator encodings and closure -- 3 generators; 27/27 maps")
+    print("PASS G3/T3 rank profile -- 6/18/3 (rank 3/2/1)")
+    print(f"PASS G3/T3 shortest distances -- histogram {histogram}; "
+          f"total {total_depth}; maximum {max(distance.values())}")
+    print("PASS G3/T3 expressions -- 27/27 values and minimum lengths")
+    print(f"PASS G3/T3 two-generator lower bound -- {pair_count} pairs; "
+          f"maximum closure {max_two_generator_closure}/27")
 
     print("G3/T3 verification: PASS")
     print(f"Generated maps: {len(distance)}/27")

@@ -14,11 +14,11 @@ HERE = os.path.dirname(os.path.abspath(__file__))
 VER, RTL, BUILD, OUT = (os.path.join(HERE, d) for d in ("verify", "rtl", "build", "results"))
 QUICK = "--quick" in sys.argv
 
-# (script, paper check ids, needs yosys)
+# (script, check coverage, needs yosys)
 SCRIPTS = [("v04_verify.py", "V1-V13 (S1-S13)", True), ("v06_verify.py", "V14-V20", True),
            ("v07_verify.py", "V21-V22", False), ("v08_verify.py", "V23-V24", False), ("v09_verify.py", "V25-V28", False),
            ("v10_verify.py", "V29, V36", False), ("v11_verify.py", "V30", False), ("v12_verify.py", "V31", False),
-           ("v13_verify.py", "V32-V38", True)]
+           ("v13_verify.py", "V32-V38", True), ("verify_g3_t3.py", "G3/T3 supplement", False)]
 
 
 def yosys():
@@ -81,9 +81,9 @@ def main():
         for f in ("v06_results.json", "v06_costs.json"):               # v06 writes next to itself
             if os.path.exists(os.path.join(VER, f)):
                 shutil.move(os.path.join(VER, f), os.path.join(OUT, f))
-    print("%-16s %-18s %-10s %-8s %s" % ("script", "paper checks", "passed", "status", "seconds"))
+    print("%-16s %-24s %-10s %-8s %s" % ("script", "check coverage", "passed", "status", "seconds"))
     for n, i, c, s, t in rows:
-        print("%-16s %-18s %-10s %-8s %.0f" % (n, i, c, s, t))
+        print("%-16s %-24s %-10s %-8s %.0f" % (n, i, c, s, t))
     json.dump([dict(script=n, checks=i, passed=c, status=s) for n, i, c, s, t in rows], open(os.path.join(OUT, "summary.json"), "w"), indent=1)
     if not allok:
         print("SOME CHECKS FAILED"); return 1
