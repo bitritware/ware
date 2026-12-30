@@ -182,7 +182,7 @@ for _rank, _caption in (
     (2, "Rank 2 (eighteen maps)"),
     (1, "Rank 1 (three constants)"),
 ):
-    T3_ROWS.append(r"\\multicolumn{5}{@{}l}{\\emph{%s}}\\\\ " % _caption)
+    T3_ROWS.append(r"\multicolumn{5}{@{}l}{\emph{%s}}\\ " % _caption)
     _rank_rows = []
     for _word, _expr in T3_CANONICAL.items():
         _fn = T3_WORD_TO_FUNC[_word]
@@ -193,55 +193,55 @@ for _rank, _caption in (
         _rank_rows.append((_value, _word, _expr, T3_DISTANCE[_fn]))
     for _value, _word, _expr, _depth in sorted(_rank_rows):
         T3_ROWS.append(
-            "%s & \\\\texttt{0t%s} & %d & %d & \\\\texttt{%s}\\\\\\\\"
+            "%s & \\texttt{0t%s} & %d & %d & \\texttt{%s}\\\\"
             % (str(_value) if _value == 0 else "%+d" % _value, _word, _rank, _depth, _expr)
         )
 
 T3_SECTION = r"""
-\\subsection{G3 unary transformation system $T_3$}
+\subsection{G3 unary transformation system $T_3$}
 The G3 table in Section~6 enumerates all unary maps on
-$D=\\{T,O,I\\}=\\{-1,0,+1\\}$. Under function composition these maps form
+$D=\{T,O,I\}=\{-1,0,+1\}$. Under function composition these maps form
 the full transformation monoid $T_3=D^D$, with $|T_3|=3^3=27$.
-A map $f$ is written as $(f(T),f(O),f(I))$; its \\code{0t} word uses
-$0\\mapsto0$, $1\\mapsto+1$, and $2\\mapsto-1$, and
-$\\mathrm{G3ID}(f)=9f(T)+3f(O)+f(I)$.
+A map $f$ is written as $(f(T),f(O),f(I))$; its \code{0t} word uses
+$0\mapsto0$, $1\mapsto+1$, and $2\mapsto-1$, and
+$\mathrm{G3ID}(f)=9f(T)+3f(O)+f(I)$.
 
 The three fixed generators are:
-\\begin{center}\\small
-\\begin{tabular}{@{}l c c r@{}}
-\\toprule map & $(f(T),f(O),f(I))$ & \\code{0t} word & G3ID\\\\\\midrule
-$\\mathrm{ANT}$ & $(+1,0,-1)$ & \\texttt{0t102} & $+8$\\\\
-$\\mathrm{NOT}$ & $(+1,+1,0)$ & \\texttt{0t110} & $+12$\\\\
-$\\mathrm{ROT}$ & $(0,+1,-1)$ & \\texttt{0t012} & $+2$\\\\
-\\bottomrule
-\\end{tabular}\\end{center}
+\begin{center}\small
+\begin{tabular}{@{}l c c r@{}}
+\toprule map & $(f(T),f(O),f(I))$ & \code{0t} word & G3ID\\\midrule
+$\mathrm{ANT}$ & $(+1,0,-1)$ & \texttt{0t102} & $+8$\\
+$\mathrm{NOT}$ & $(+1,+1,0)$ & \texttt{0t110} & $+12$\\
+$\mathrm{ROT}$ & $(0,+1,-1)$ & \texttt{0t012} & $+2$\\
+\bottomrule
+\end{tabular}\end{center}
 Here ROT is an auxiliary G3 generator for the unary transformation system;
 it is not an additional primitive in the seven-operator Chai set listed
 in Section~9.
 
-\\textbf{Generation.}
+\textbf{Generation.}
 The permutation generators satisfy
-\\[
-\\mathrm{ANT}^2=\\mathrm{id},\\qquad
-\\mathrm{ROT}^3=\\mathrm{id},\\qquad
-\\mathrm{ANT}\\circ\\mathrm{ROT}\\circ\\mathrm{ANT}
-=\\mathrm{ROT}^{-1}=\\mathrm{ROT}^2,
-\\]
-so $\\langle\\mathrm{ANT},\\mathrm{ROT}\\rangle=S_3$, the six bijections
+\[
+\mathrm{ANT}^2=\mathrm{id},\qquad
+\mathrm{ROT}^3=\mathrm{id},\qquad
+\mathrm{ANT}\circ\mathrm{ROT}\circ\mathrm{ANT}
+=\mathrm{ROT}^{-1}=\mathrm{ROT}^2,
+\]
+so $\langle\mathrm{ANT},\mathrm{ROT}\rangle=S_3$, the six bijections
 of $D$. Every rank-two map has one two-point fibre and one singleton
 fibre. Since NOT merges $T,O$ and separates $I$, every such map has a
 factorization
-$f=\\pi_{\\mathrm{out}}\\circ\\mathrm{NOT}\\circ\\pi_{\\mathrm{in}}$
-with $\\pi_{\\mathrm{in}},\\pi_{\\mathrm{out}}\\in S_3$.
+$f=\pi_{\mathrm{out}}\circ\mathrm{NOT}\circ\pi_{\mathrm{in}}$
+with $\pi_{\mathrm{in}},\pi_{\mathrm{out}}\in S_3$.
 The three rank-one maps are constants; for example,
-$C_I=\\mathrm{NOT}\\circ\\mathrm{ANT}\\circ\\mathrm{NOT}$,
-$C_O=\\mathrm{NOT}\\circ C_I$, and $C_T=\\mathrm{ANT}\\circ C_I$.
+$C_I=\mathrm{NOT}\circ\mathrm{ANT}\circ\mathrm{NOT}$,
+$C_O=\mathrm{NOT}\circ C_I$, and $C_T=\mathrm{ANT}\circ C_I$.
 Thus the rank profile is 6, 18, and 3 maps, respectively, and
-\\[
-\\boxed{T_3=\\langle\\mathrm{ANT},\\mathrm{ROT},\\mathrm{NOT}\\rangle.}
-\\]
+\[
+\boxed{T_3=\langle\mathrm{ANT},\mathrm{ROT},\mathrm{NOT}\rangle.}
+\]
 
-\\textbf{Minimality.}
+\textbf{Minimality.}
 No two fixed unary maps generate all of $T_3$. If both are
 non-bijective, their compositions cannot be bijections; if both are
 bijective, their compositions cannot be non-bijections. If exactly one
@@ -250,23 +250,23 @@ whose order in $S_3$ is at most three, so it cannot supply all six
 permutations. Therefore three generators are necessary and, by the
 construction above, sufficient.
 
-\\subsection{Shortest ANT/ROT/NOT expressions}
+\subsection{Shortest ANT/ROT/NOT expressions}
 Each generator application has unit cost; $B$ denotes the identity map
 and has length zero. The table gives one shortest expression for every
 G3ID. The breadth-first composition graph verifies the minimum lengths.
 The depth histogram for $d=0,1,2,3,4$ is
 $(1,3,8,9,6)$; the total minimum length is
-$70$ and the mean is $70/27\\approx2.593$.
+$70$ and the mean is $70/27\approx2.593$.
 This is composition length in the unary algebra, not hardware gate delay,
 area, or parallel-circuit depth.
 
-{\\small\\setlength{\\tabcolsep}{4pt}
-\\begin{longtable}{@{}r l c c l@{}}
-\\toprule G3ID & \\code{0t} word & rank & min. $d$ & shortest expression\\\\\\midrule
-\\endhead
+{\small\setlength{\tabcolsep}{4pt}
+\begin{longtable}{@{}r l c c l@{}}
+\toprule G3ID & \code{0t} word & rank & min. $d$ & shortest expression\\\midrule
+\endhead
 %(T3_ROWS)s
-\\bottomrule
-\\end{longtable}}
+\bottomrule
+\end{longtable}}
 """ % {"T3_ROWS": "\n".join(T3_ROWS)}
 
 S6 = []
